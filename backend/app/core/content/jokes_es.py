@@ -1,0 +1,17 @@
+JOKES_ES: list[str] = [
+    "¿Por qué los peces no van al colegio? ¡Porque ya están siempre en el agua de clase!",
+    "¿Qué le dice un semáforo a otro? No me mires, que me estoy cambiando.",
+    "¿Por qué los pájaros vuelan hacia el sur en invierno? ¡Porque es demasiado lejos para ir caminando!",
+    "¿Cómo llamas a un dinosaurio que duerme? ¡Un dino-ronquido!",
+    "¿Por qué la escoba está contenta? ¡Porque barre siempre para adelante!",
+    "¿Qué hace una abeja en el gimnasio? ¡Zum-ba!",
+    "¿Por qué el libro de matemáticas estaba triste? ¡Tenía muchos problemas!",
+    "¿Cómo se despiden los químicos? ¡Ácido un placer conocerte!",
+    "¿Qué le dice un jaguar a otro? ¡Jaguar you!",
+    "¿Por qué los robots no se ríen? ¡Porque tienen el sentido del humor oxidado!",
+    "¿Cómo llamas a una vaca que tiembla? ¡Una vaca-loca!",
+    "¿Qué hace una naranja en la oficina? ¡Zumo de trabajo!",
+    "¿Por qué el tomate fue al médico? ¡Porque estaba ketchupriendo!",
+    "¿Cómo se llama el campeón de buceo de Japón? ¡Tokio Buceando!",
+    "¿Por qué los elefantes no usan computadora? ¡Porque tienen miedo al ratón!",
+]

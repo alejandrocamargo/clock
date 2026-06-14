@@ -1,0 +1,63 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(251, 207, 232, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.3s ease;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+  padding: 40px;
+}
+
+.message {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #1E3A5F;
+  max-width: 500px;
+}
+
+.score {
+  font-size: 1.5rem;
+  color: #6B7280;
+}
+
+.restart {
+  background: #3B82F6;
+  color: white;
+  border: none;
+  border-radius: 16px;
+  padding: 16px 40px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.1s;
+  min-height: 60px;
+  touch-action: manipulation;
+}
+
+.restart:hover {
+  background: #2563EB;
+}
+
+.restart:focus-visible {
+  outline: 4px solid #FBBF24;
+  outline-offset: 2px;
+}
+
+.restart:active {
+  transform: scale(0.97);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

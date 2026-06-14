@@ -1,0 +1,52 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(59, 130, 246, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.3s ease;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.stars {
+  font-size: 3rem;
+  animation: pop 0.4s ease;
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, #FBBF24 2px, transparent 2px),
+    radial-gradient(circle, #34D399 2px, transparent 2px),
+    radial-gradient(circle, #F87171 2px, transparent 2px),
+    radial-gradient(circle, #A78BFA 2px, transparent 2px);
+  background-size: 60px 60px, 80px 80px, 70px 70px, 90px 90px;
+  background-position: 10px 10px, 40px 20px, 25px 50px, 60px 5px;
+  animation: confettiFall 1.5s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+@keyframes confettiFall {
+  from { background-position: 10px -60px, 40px -80px, 25px -70px, 60px -90px; }
+  to { background-position: 10px 110vh, 40px 110vh, 25px 110vh, 60px 110vh; }
+}

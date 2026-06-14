@@ -1,0 +1,89 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, #1E3A5F, #3B82F6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.fireworks {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, #FBBF24 3px, transparent 3px),
+    radial-gradient(circle, #34D399 3px, transparent 3px),
+    radial-gradient(circle, #F87171 3px, transparent 3px),
+    radial-gradient(circle, #A78BFA 3px, transparent 3px),
+    radial-gradient(circle, #FCD34D 3px, transparent 3px);
+  background-size: 120px 120px, 90px 90px, 100px 100px, 110px 110px, 80px 80px;
+  animation: fireworks 1.2s ease-in-out infinite alternate;
+  opacity: 0.7;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+  padding: 40px;
+  z-index: 1;
+}
+
+.mascots {
+  display: flex;
+  gap: 16px;
+}
+
+.title {
+  font-size: 2.2rem;
+  font-weight: bold;
+  color: white;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  max-width: 600px;
+}
+
+.score {
+  font-size: 3rem;
+  font-weight: bold;
+  color: #FBBF24;
+}
+
+.restart {
+  background: white;
+  color: #1E3A5F;
+  border: none;
+  border-radius: 16px;
+  padding: 16px 40px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.1s;
+  min-height: 60px;
+  touch-action: manipulation;
+}
+
+.restart:hover {
+  background: #EFF6FF;
+}
+
+.restart:focus-visible {
+  outline: 4px solid #FBBF24;
+  outline-offset: 2px;
+}
+
+.restart:active {
+  transform: scale(0.97);
+}
+
+@keyframes fireworks {
+  from {
+    background-position: 10px 10px, 45px 20px, 25px 60px, 80px 15px, 55px 45px;
+  }
+  to {
+    background-position: 30px 40px, 65px 50px, 45px 90px, 100px 45px, 75px 75px;
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(pip install *)",
+      "Bash(uv python *)",
+      "Bash(uv venv *)",
+      "Bash(uv pip *)",
+      "Bash(npm run *)",
+      "Bash(npm test *)"
+    ]
+  }
+}

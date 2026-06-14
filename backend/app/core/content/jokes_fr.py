@@ -1,0 +1,17 @@
+JOKES_FR: list[str] = [
+    "Pourquoi les poissons détestent l'ordinateur ? Parce qu'ils ont peur du net !",
+    "Comment appelle-t-on un chat tombé dans un pot de peinture ? Un chat-peint !",
+    "Pourquoi les plongeurs plongent-ils toujours en arrière ? Parce que si ils plongeaient en avant, ils tomberaient dans le bateau !",
+    "Qu'est-ce qu'un canif ? Un petit fien !",
+    "Pourquoi les vaches ont-elles des sabots ? Parce qu'elles ont perdu leurs chaussures !",
+    "Qu'est-ce qu'un crocodile qui surveille la cour de récréation ? Un sac à dents !",
+    "Pourquoi les fantômes font-ils peur aux araignées ? Parce qu'ils leur montent dessus !",
+    "Comment appelle-t-on un lapin très speed ? Un lapin rapide !",
+    "Qu'est-ce qu'un vampire végétarien ? Un vampire qui mange du chou-rave !",
+    "Pourquoi les éléphants ne jouent-ils pas aux cartes dans la jungle ? Parce qu'il y a trop de tricheurs !",
+    "Comment appelle-t-on un boomerang qui ne revient pas ? Un bâton !",
+    "Qu'est-ce qu'un crocodile qui aime surveiller les enfants ? Un croco-lie !",
+    "Pourquoi les squales ne mangent-ils pas de clowns ? Parce qu'ils ont un goût de bizarre !",
+    "Comment appelle-t-on un chat qui fait de la couture ? Un chat-touilleur !",
+    "Qu'est-ce que deux cocotiers ? Des cocottes !",
+]

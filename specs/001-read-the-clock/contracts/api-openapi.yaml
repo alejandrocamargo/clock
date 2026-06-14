@@ -1,0 +1,369 @@
+openapi: "3.1.0"
+
+info:
+  title: Read the Clock — Game API
+  version: "1.0.0"
+  description: |
+    Backend REST API for the "Read the Clock" educational game.
+    All state is ephemeral; no user data is persisted.
+
+servers:
+  - url: http://localhost:8000
+    description: Local development
+
+paths:
+
+  /api/game/start:
+    post:
+      summary: Start a new game session
+      description: |
+        Creates a new ephemeral session for the child.
+        Returns a session ID the client must store (in localStorage) for all subsequent calls.
+        Default language is French ("fr") if not provided.
+      operationId: startGame
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartGameRequest"
+            example:
+              language: "fr"
+      responses:
+        "200":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartGameResponse"
+              example:
+                session_id: "550e8400-e29b-41d4-a716-446655440000"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/game/question:
+    get:
+      summary: Get the current exercise question
+      description: |
+        Returns the analog clock time and four answer options for the current exercise.
+        The correct answer is one of the four; position is randomised.
+        Difficulty phase is derived from exercise_number (1–3 → Phase 1, 4–6 → Phase 2, 7–10 → Phase 3).
+      operationId: getQuestion
+      parameters:
+        - name: session_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Session UUID from /api/game/start
+      responses:
+        "200":
+          description: Current exercise question
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionResponse"
+              example:
+                hour: 3
+                minute: 15
+                answers: ["3h15", "3h30", "2h15", "4h15"]
+                exercise_number: 7
+                difficulty_phase: 3
+        "404":
+          description: Session not found (expired or server restarted)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                detail: "Session not found"
+        "409":
+          description: Game is not in playing state (already game_over or victory)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/game/answer:
+    post:
+      summary: Submit the child's selected answer
+      description: |
+        Validates the selected answer and advances game state.
+        On first wrong answer: returns outcome "retry" — same exercise, attempt incremented to 2.
+        On second wrong answer: returns outcome "game_over" with final_score.
+        On correct answer: returns outcome "correct" or "victory" (if 10th correct), with a joke for TTS.
+      operationId: submitAnswer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitAnswerRequest"
+            examples:
+              correct_answer:
+                summary: Child selects the correct option
+                value:
+                  session_id: "550e8400-e29b-41d4-a716-446655440000"
+                  selected_answer: "3h15"
+              wrong_answer:
+                summary: Child selects a wrong option
+                value:
+                  session_id: "550e8400-e29b-41d4-a716-446655440000"
+                  selected_answer: "3h30"
+      responses:
+        "200":
+          description: Answer processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitAnswerResponse"
+              examples:
+                correct:
+                  summary: Correct answer
+                  value:
+                    correct: true
+                    outcome: "correct"
+                    score: 70
+                    correct_count: 7
+                    joke: "Pourquoi les poissons détestent l'ordinateur ? Parce qu'ils ont peur du net !"
+                    final_score: null
+                retry:
+                  summary: First wrong answer — retry granted
+                  value:
+                    correct: false
+                    outcome: "retry"
+                    score: 60
+                    correct_count: 6
+                    joke: null
+                    final_score: null
+                game_over:
+                  summary: Second wrong answer — game ends
+                  value:
+                    correct: false
+                    outcome: "game_over"
+                    score: 60
+                    correct_count: 6
+                    joke: null
+                    final_score: 60
+                victory:
+                  summary: 10th correct answer — victory
+                  value:
+                    correct: true
+                    outcome: "victory"
+                    score: 100
+                    correct_count: 10
+                    joke: "Comment appelle-t-on un chat tombé dans un pot de peinture ? Un chat-peint !"
+                    final_score: 100
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "400":
+          description: selected_answer is not one of the four valid options
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                detail: "Invalid answer: not one of the presented options"
+        "409":
+          description: Game is already game_over or victory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/game/state:
+    get:
+      summary: Get full session state (for background/resume recovery)
+      description: |
+        Returns the complete current session state including the active exercise.
+        Called by the frontend on page resume (visibilitychange event) to re-hydrate React state.
+        If session is not found (server restarted), returns 404 — frontend should start a new game.
+      operationId: getGameState
+      parameters:
+        - name: session_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Current session state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameStateResponse"
+              example:
+                state: "playing"
+                score: 60
+                correct_count: 6
+                exercise_number: 7
+                difficulty_phase: 3
+                language: "fr"
+                current_exercise:
+                  hour: 3
+                  minute: 15
+                  answers: ["3h15", "3h30", "2h15", "4h15"]
+                  exercise_number: 7
+                  difficulty_phase: 3
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+
+  schemas:
+
+    StartGameRequest:
+      type: object
+      required:
+        - language
+      properties:
+        language:
+          type: string
+          enum: ["fr", "es"]
+          description: Language for all content — "fr" (French) or "es" (Spanish)
+
+    StartGameResponse:
+      type: object
+      required:
+        - session_id
+      properties:
+        session_id:
+          type: string
+          format: uuid
+
+    QuestionResponse:
+      type: object
+      required:
+        - hour
+        - minute
+        - answers
+        - exercise_number
+        - difficulty_phase
+      properties:
+        hour:
+          type: integer
+          minimum: 1
+          maximum: 12
+        minute:
+          type: integer
+          enum: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
+        answers:
+          type: array
+          items:
+            type: string
+          minItems: 4
+          maxItems: 4
+          description: Exactly 4 display-format strings; one is correct
+        exercise_number:
+          type: integer
+          minimum: 1
+          maximum: 10
+        difficulty_phase:
+          type: integer
+          enum: [1, 2, 3]
+
+    SubmitAnswerRequest:
+      type: object
+      required:
+        - session_id
+        - selected_answer
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        selected_answer:
+          type: string
+          description: Must be one of the four strings from the active QuestionResponse
+
+    SubmitAnswerResponse:
+      type: object
+      required:
+        - correct
+        - outcome
+        - score
+        - correct_count
+      properties:
+        correct:
+          type: boolean
+        outcome:
+          type: string
+          enum: ["correct", "retry", "game_over", "victory"]
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        correct_count:
+          type: integer
+          minimum: 0
+          maximum: 10
+        joke:
+          type: string
+          nullable: true
+          description: Full joke text for TTS; present only when outcome is "correct" or "victory"
+        final_score:
+          type: integer
+          nullable: true
+          description: Present only when outcome is "game_over" or "victory"
+
+    GameStateResponse:
+      type: object
+      required:
+        - state
+        - score
+        - correct_count
+        - exercise_number
+        - difficulty_phase
+        - language
+      properties:
+        state:
+          type: string
+          enum: ["playing", "game_over", "victory"]
+        score:
+          type: integer
+        correct_count:
+          type: integer
+        exercise_number:
+          type: integer
+        difficulty_phase:
+          type: integer
+          enum: [1, 2, 3]
+        language:
+          type: string
+          enum: ["fr", "es"]
+        current_exercise:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/QuestionResponse"
+
+    ErrorResponse:
+      type: object
+      required:
+        - detail
+      properties:
+        detail:
+          type: string
+
+  responses:
+    ValidationError:
+      description: Request body failed Pydantic validation
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              detail:
+                type: array
+                items:
+                  type: object

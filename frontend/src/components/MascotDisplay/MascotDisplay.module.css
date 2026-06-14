@@ -1,0 +1,23 @@
+.mascot {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+
+.celebrating {
+  animation: bounce 0.5s ease infinite alternate;
+}
+
+.encouraging {
+  animation: wiggle 0.6s ease infinite;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-16px); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
